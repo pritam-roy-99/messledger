@@ -17,3 +17,5 @@ workspace/
 *.png
 *.pdf
 *.zip
+
+site/ocr-assets/

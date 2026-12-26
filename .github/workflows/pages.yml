@@ -18,7 +18,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install openpyxl playwright
+      - name: Build self-hosted OCR runtime
+        run: bash scripts/build_browser_ocr.sh
+      - run: python -m pip install openpyxl playwright Pillow
       - run: python -m playwright install --with-deps chromium
       - name: Test browser review and Excel export
         run: python tests/browser_smoke.py

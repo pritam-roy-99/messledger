@@ -20,7 +20,9 @@
         if(!r.item.trim()||r.item.length>200||/^[=+@-]/.test(r.item.trim())||/[\u0000-\u001f]/.test(r.item))throw Error("Enter a valid item name (not a formula).");
         if(decimal(r.qty)===0n)throw Error("Quantity must be positive.");
         if(decimal(r.rate)===0n)throw Error("Zero-rate items require review in the local application.");
-        sum+=cents(r.qty,r.rate);
+        const computed=cents(r.qty,r.rate);
+        if(r.reported!==undefined){if(decimal(r.reported,2)!==computed)throw Error("A recorded line amount does not match quantity × rate. Check the original bill.");}
+        sum+=computed;
       }
       let reported;
       try{reported=decimal(record.bill,2)}catch{return {valid:false,total:sum,error:"Enter the original bill total."}}
@@ -65,9 +67,9 @@
       if(state==="zero"&&r.rows.length)throw Error("Day "+d+" has entries but is marked zero.");
       if(complete&&!["reviewed","zero"].includes(state))throw Error("Complete all dates before final export.");
       let rows=row(1,str("A1","Date")+str("B1",date))+row(2,str("A2","Status")+str("B2",state));
-      rows+=row(3,str("C3","Item")+str("D3","Quantity")+str("E3","Rate")+str("F3","Amount"));
+      rows+=row(3,str("C3","Item")+str("D3","Quantity")+str("E3","Rate")+str("F3","Amount")+str("G3","Unit")+str("H3","Recorded amount"));
       let n=4,total=0n;
-      if(checked){for(const item of r.rows){const value=cents(item.qty,item.rate);total+=value;rows+=row(n,str("C"+n,item.item)+num("D"+n,bn(item.qty))+num("E"+n,bn(item.rate))+formula("F"+n,"ROUND(D"+n+"*E"+n+",2)",format(value)));n++}}
+      if(checked){for(const item of r.rows){const value=cents(item.qty,item.rate);total+=value;rows+=row(n,str("C"+n,item.item)+num("D"+n,bn(item.qty))+num("E"+n,bn(item.rate))+formula("F"+n,"ROUND(D"+n+"*E"+n+",2)",format(value))+str("G"+n,item.unit||"")+(item.reported!==undefined?num("H"+n,bn(item.reported)):""));n++}}
       rows+=row(n,str("E"+n,"Daily total")+formula("F"+n,n===4?"0":"SUM(F4:F"+(n-1)+")",format(total)));
       const name="Book1 ("+d+")";names.push(name);entries["xl/worksheets/sheet"+(d+1)+".xml"]=sheet(rows);
       monthly+=total;dailyTotals.push("'"+name+"'!F"+n);

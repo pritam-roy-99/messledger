@@ -12,4 +12,6 @@ Run the application on a trusted computer. It binds to loopback, not a public in
 
 Report security issues privately to the maintainer via GitHub private vulnerability reporting if enabled. Otherwise request a private contact channel in a public issue without publishing sensitive details.
 
-The public GitHub Pages workspace is static and processes manual drafts in tab memory only. It does not send photographs or purchase entries to a server, access the local application's database, or use persistent browser storage. Downloaded files are the user's responsibility. The hosted workspace has generic export only; use the local app for operational records.
+The public GitHub Pages workspace is static and processes OCR and manual drafts in tab memory only. It does not send photographs or purchase entries to a server, access the local application's database, or use persistent browser storage. Downloaded files are the user's responsibility. The hosted workspace has generic export only; use the local app for operational records.
+
+The public browser OCR build embeds Tesseract.js and English/Bengali language data, all served from the same GitHub Pages origin. CSP permits loading these assets and WebAssembly, not third-party network destinations. Recognition is in a worker; bill photos are never submitted to a cloud OCR endpoint. No OCR text or photographs are persisted by the public workspace. Treat OCR output as untrusted and verify missing rows, date, original amount and total. Private records are still excluded from version control.

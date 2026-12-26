@@ -15,3 +15,9 @@ class CoreTests(unittest.TestCase):
     def test_parser(self):
         p=parse_ocr("2027-01-01\nalu ৫০ ২০.৫ ১০২৫\nTotal 1025\nunknown")
         self.assertEqual(p["rows"][0]["quantity"],"50"); self.assertEqual(p["unparsed"],["unknown"])
+    def test_unit_date_and_alias(self):
+        p=parse_ocr("Date: 05 Jan 2027\n1. Potato 2 kg 20.00 40.00\nমোট ৪০")
+        self.assertEqual(p["date"],"2027-01-05")
+        self.assertEqual(p["rows"][0]["unit"],"kg")
+        self.assertEqual(p["bill_total"],"40")
+        self.assertEqual(match_item("আলু",[{"item":"Potato"}])["status"],"suggestion")

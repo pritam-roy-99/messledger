@@ -9,7 +9,7 @@ description = "Local-first daily bill review and monthly L/D workbook generation
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
-dependencies = ["openpyxl>=3.1,<4", "Pillow>=10,<14", "mcp>=1.12,<2"]
+dependencies = ["openpyxl>=3.1,<4", "Pillow>=10,<14", "numpy>=1.24,<3", "mcp>=1.12,<2"]
 
 [project.scripts]
 messledger = "messledger.web:main"
