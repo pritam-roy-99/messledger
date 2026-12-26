@@ -78,7 +78,10 @@ try:
         page.locator("#reset").click()
         assert page.locator("#draftExport").is_enabled()
         assert page.locator("#quickExport").is_enabled()
-        with page.expect_download() as dl: page.locator("#quickExport").click()
+        with page.expect_download() as dl: page.locator("#draftExport").click()
+        assert page.locator("#downloadLink").is_visible()
+        assert "DRAFT.xlsx" in page.locator("#downloadLink").get_attribute("download")
+        with page.expect_download() as dl: page.locator("#downloadLink").click()
         with tempfile.TemporaryDirectory() as tmp:
             f=Path(tmp)/"empty.xlsx";dl.value.save_as(f)
             w=load_workbook(f,data_only=True)
