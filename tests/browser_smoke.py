@@ -17,6 +17,16 @@ try:
         errors=[];page.on("pageerror",lambda e:errors.append(str(e)));page.on("console",lambda msg:print("BROWSER",msg.text,flush=True) if msg.type=="error" else None)
         page.goto(f"http://127.0.0.1:{server.server_port}")
         assert page.locator("#reviewMetric").inner_text()=="2"
+        # Draft always works, even before approval or after a blank reset.
+        with page.expect_download() as dl: page.locator("#quickExport").click()
+        with tempfile.TemporaryDirectory() as tmp:
+            f=Path(tmp)/"draft.xlsx";dl.value.save_as(f)
+            w=load_workbook(f,data_only=True)
+            assert w["Book1 (3)"]["C4"].value=="paneer"
+            assert w["Summary"]["C5"].value is None
+            assert w["Summary"]["D5"].value==1320
+            assert w["Summary"]["C34"].value==3495
+            w.close()
         page.get_by_role("button",name="Day 3 Draft",exact=True).click()
         page.locator("#approve").click()
         assert page.locator("#reviewMetric").inner_text()=="3"
@@ -55,8 +65,26 @@ try:
             assert page.locator("#approve").is_enabled()
             page.locator("#rows input[aria-label='Recorded amount']").first.fill("41.00")
             assert page.locator("#approve").is_disabled()
+            with page.expect_download() as dl: page.locator("#draftExport").click()
+            f=Path(tmp)/"unreconciled.xlsx";dl.value.save_as(f)
+            w=load_workbook(f,data_only=True)
+            assert w["Book1 (7)"]["H4"].value==41
+            assert w["Summary"]["C9"].value is None
+            assert w["Summary"]["D9"].value==130
+            w.close()
             assert not external,external
             assert page.evaluate("BillOCR.parse('তারিখ: ২০২৭-০১-০৯\\nআলু ২ কেজি ২০ ৪০\\nমোট ৪০').rows.length")==1
+        page.once("dialog",lambda d:d.accept())
+        page.locator("#reset").click()
+        assert page.locator("#draftExport").is_enabled()
+        assert page.locator("#quickExport").is_enabled()
+        with page.expect_download() as dl: page.locator("#quickExport").click()
+        with tempfile.TemporaryDirectory() as tmp:
+            f=Path(tmp)/"empty.xlsx";dl.value.save_as(f)
+            w=load_workbook(f,data_only=True)
+            assert w["Summary"]["C34"].value==0
+            assert w["Summary"]["B3"].value=="missing"
+            w.close()
         assert not errors,errors
         browser.close()
 finally: server.shutdown();server.server_close()
