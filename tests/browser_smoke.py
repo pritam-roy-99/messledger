@@ -46,7 +46,7 @@ try:
             page.locator("#batchFiles").set_input_files(img_files)
             page.locator("#extractBills").click()
             page.locator("#ocrStatus").filter(has_text="photos recognized;").wait_for(timeout=180000)
-            assert "2 photos recognized; 0" in page.locator("#ocrStatus").inner_text(),page.locator("#ocrStatus").inner_text()
+            assert "2 photos recognized; 0" in page.locator("#ocrStatus").inner_text(),page.locator("#ocrStatus").inner_text()+" "+page.locator("#inbox").inner_text()
             assert page.get_by_role("button",name="Day 7 Draft",exact=True).count()==1
             assert page.get_by_role("button",name="Day 8 Draft",exact=True).count()==1
             page.get_by_role("button",name="Day 7 Draft",exact=True).click()

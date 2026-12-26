@@ -56,7 +56,7 @@ function renderInbox(){
    const card=elem("div",undefined,"pending-import");const date=elem("input");date.type="date";date.value=p.date||"";date.setAttribute("aria-label","Assign date for "+p.name);
    const b=elem("button","Assign draft","button secondary");b.onclick=()=>{p.date=date.value;if(!assign(p)){ $("ocrStatus").textContent="Choose an unused date in the current month. For multiple records on one day use the local application.";return}inbox.splice(i,1);renderInbox();render()};
    const remove=elem("button","Discard","button ghost");remove.onclick=()=>{if(confirm("Discard this unassigned bill?")){URL.revokeObjectURL(p.photo);hashes.delete(p.hash);inbox.splice(i,1);renderInbox();refreshSummary()}};
-   const photo=elem("a","View bill","textlink");photo.href=p.photo;photo.target="_blank";photo.rel="noopener";card.append(elem("strong",p.name),elem("span",p.rows.length+" rows · "+(p.date||"Date uncertain")),photo,date,b,remove);$("inbox").append(card);
+   const photo=elem("a","View bill","textlink");photo.href=p.photo;photo.target="_blank";photo.rel="noopener";card.append(elem("strong",p.name),elem("span",p.rows.length+" rows · "+(p.date||"Date uncertain")+(p.error?" · "+p.error:"")),photo,date,b,remove);$("inbox").append(card);
  });
  if(inbox.length) $("inbox").prepend(elem("p","Unassigned bills block final export. Resolve dates or review duplicate-day bills in the local application."));
 }
@@ -80,7 +80,7 @@ async function extractFiles(files,preferredDate=""){
        if(!w)w=await BillOCR.worker($("ocrLang").value,m=>$("ocrStatus").textContent=f.name+" · "+m);
        $("ocrStatus").textContent="Recognizing "+f.name+"…";
        Object.assign(p,await BillOCR.recognize(w,f));done++;
-     }catch(e){p.raw="Recognition failed: "+e.message;failed++}
+     }catch(e){p.raw="Recognition failed: "+String(e?.message||e);p.error=p.raw;failed++}
      hashes.add(hash);
      if(p.date&&!Object.values(records).some(r=>r.state!=="missing")&&!inbox.length){month=p.date.slice(0,7);$("month").value=month}
      if(!p.date&&preferredDate){p.date=preferredDate;p.raw="Date not recognized; assigned to the selected date. Verify the date.\n"+p.raw;}
