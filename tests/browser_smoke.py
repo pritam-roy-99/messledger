@@ -14,7 +14,7 @@ try:
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None, args=["--no-sandbox"])
         page=browser.new_page(viewport={"width":1440,"height":1000},accept_downloads=True)
-        errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
+        errors=[];page.on("pageerror",lambda e:errors.append(str(e)));page.on("console",lambda msg:print("BROWSER",msg.text,flush=True) if msg.type=="error" else None)
         page.goto(f"http://127.0.0.1:{server.server_port}")
         assert page.locator("#reviewMetric").inner_text()=="2"
         page.get_by_role("button",name="Day 3 Draft",exact=True).click()
@@ -45,7 +45,7 @@ try:
             page.on("request",lambda req: external.append(req.url) if req.url.startswith(("http:","https:")) and not req.url.startswith(f"http://127.0.0.1:{server.server_port}/") else None)
             page.locator("#batchFiles").set_input_files(img_files)
             page.locator("#extractBills").click()
-            page.wait_for_function("document.querySelector('#ocrStatus').textContent.includes('photos recognized;')",timeout=180000)
+            page.locator("#ocrStatus").filter(has_text="photos recognized;").wait_for(timeout=180000)
             assert "2 photos recognized; 0" in page.locator("#ocrStatus").inner_text(),page.locator("#ocrStatus").inner_text()
             assert page.get_by_role("button",name="Day 7 Draft",exact=True).count()==1
             assert page.get_by_role("button",name="Day 8 Draft",exact=True).count()==1
