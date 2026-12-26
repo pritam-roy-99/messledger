@@ -4,6 +4,7 @@ import json
 import os
 import sqlite3
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
 from .core import validate, match_item
 from .ocr import normalize_image, extract
@@ -17,8 +18,14 @@ class Ledger:
         with self.db() as c:
             c.execute("CREATE TABLE IF NOT EXISTS bills (id TEXT PRIMARY KEY, record TEXT NOT NULL, approved INTEGER NOT NULL DEFAULT 0)")
             c.execute("CREATE TABLE IF NOT EXISTS zero_days (day TEXT PRIMARY KEY)")
+    @contextmanager
     def db(self):
-        return sqlite3.connect(self.root/"ledger.sqlite3",timeout=30)
+        c=sqlite3.connect(self.root/"ledger.sqlite3",timeout=30)
+        try:
+            with c:
+                yield c
+        finally:
+            c.close()
     def local(self, folder, name):
         if Path(name).name!=name or name in {"",".",".."}: raise ValueError("Only a workspace filename is allowed")
         p=(self.root/folder/name).resolve()

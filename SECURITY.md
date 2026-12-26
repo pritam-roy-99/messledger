@@ -11,3 +11,5 @@ Run the application on a trusted computer. It binds to loopback, not a public in
 - Financial records need an independent backup/review process. This tool is not a substitute for accounting oversight.
 
 Report security issues privately to the maintainer via GitHub private vulnerability reporting if enabled. Otherwise request a private contact channel in a public issue without publishing sensitive details.
+
+The public GitHub Pages workspace is static and processes manual drafts in tab memory only. It does not send photographs or purchase entries to a server, access the local application's database, or use persistent browser storage. Downloaded files are the user's responsibility. The hosted workspace has generic export only; use the local app for operational records.

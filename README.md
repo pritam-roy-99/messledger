@@ -61,3 +61,7 @@ The tests cover decimal arithmetic, Bengali digits, mismatch detection, duplicat
 ## Limits
 
 This release is not a complete accounting system, does not calculate individual member bills, has not been validated against original SNB pink bills or L/D workbooks, and does not certify handwriting accuracy. No actual NOCA runtime or Windows machine is required for the MCP protocol test; an end-to-end NOCA and Windows test remains outstanding.
+
+## Public interactive workspace
+
+Visit https://pritam-roy-99.github.io/messledger/ once GitHub Pages is enabled. The browser-only workspace uses fictional example records by default, supports manual purchase entry, local photograph preview, exact decimal reconciliation, review statuses, confirmed no-purchase days, and generic monthly Excel exports. The page contains no remote OCR, server-side storage, or template import. Browser data lives only in memory and is cleared on refresh. **Use the local Python application for private persistent records, OCR and original-template compatibility.** Generic worksheets are not yet verified against SNB format. GitHub Actions deploys only the `site/` directory after a browser/export test; set Pages source to GitHub Actions.
