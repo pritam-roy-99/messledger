@@ -46,9 +46,11 @@ async function enhance(file){
  }finally{bmp.close()}
 }
 async function worker(lang,progress){
- if(!root.Tesseract)throw Error("OCR runtime unavailable. Open the deployed page or use the local app.");
+ const module=await import("./ocr-assets/tesseract.esm.min.js");
+ const T=module.default||module;
+ if(typeof T.createWorker!=="function")throw Error("OCR runtime did not load.");
  const url=p=>new URL(p,location.href).href;
- return root.Tesseract.createWorker(lang,1,{workerPath:url("ocr-assets/worker.min.js"),corePath:url("ocr-assets/core"),langPath:url("ocr-assets/lang"),workerBlobURL:false,cacheMethod:"none",gzip:false,logger:m=>progress(m.status+(m.progress===undefined?"":" "+Math.round(m.progress*100)+"%"))});
+ return T.createWorker(lang,1,{workerPath:url("ocr-assets/worker.min.js"),corePath:url("ocr-assets/core"),langPath:url("ocr-assets/lang"),workerBlobURL:false,cacheMethod:"none",gzip:false,logger:m=>progress(m.status+(m.progress===undefined?"":" "+Math.round(m.progress*100)+"%"))});
 }
 async function recognize(w,file){
  const canvas=await enhance(file);
