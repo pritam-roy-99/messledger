@@ -17,3 +17,6 @@ messledger-mcp = "messledger.mcp_server:main"
 
 [tool.setuptools.package-data]
 messledger = ["index.html"]
+
+[tool.setuptools]
+packages = ["messledger"]
