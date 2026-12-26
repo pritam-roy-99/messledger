@@ -27,7 +27,8 @@ try:
         page.screenshot(path="/tmp/messledger-desktop.png",full_page=False)
         page.set_viewport_size({"width":390,"height":844})
         page.screenshot(path="/tmp/messledger-mobile.png",full_page=False)
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        overflow=page.evaluate("""() => ({width: innerWidth, scroll: document.documentElement.scrollWidth, elements: [...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1 && !e.closest('.table-wrap, nav')).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right])})""")
+        assert overflow["scroll"] <= overflow["width"], overflow
         assert not errors,errors
         browser.close()
 finally: server.shutdown();server.server_close()
